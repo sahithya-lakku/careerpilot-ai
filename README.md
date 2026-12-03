@@ -35,3 +35,19 @@ Alternative: use Netlify Drop by uploading the extracted site folder.
 
 ## Current limitations
 No backend, account system, server-side AI, cloud storage, payment processing, analytics, or production privacy controls are included in this starter.
+
+
+## Advanced Resume Builder update
+- Added headline, location, LinkedIn/portfolio, work experience, projects, certifications and achievements.
+- Added Classic ATS, Modern and Compact resume layouts.
+- Added print / browser Save as PDF.
+- Drafts remain in browser localStorage; no account or cloud sync is implemented.
+- The ATS checker remains a simple keyword overlap estimate.
+
+## Publish the update
+Run from the project folder:
+```powershell
+git add .
+git commit -m "Add advanced resume builder"
+git push origin main
+```

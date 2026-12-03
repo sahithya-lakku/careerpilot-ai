@@ -71,15 +71,22 @@
             <div class="panel-heading"><div><div class="panel-kicker">CREATE</div><h3>Build your resume</h3><p>Fill in the details to prepare a clean resume draft.</p></div><span class="free-pill">FREE TOOL</span></div>
             <form id="resume-form" class="form-grid">
               <label>Full name<input id="r-name" placeholder="e.g. Alex Morgan" required></label>
+              <label>Professional headline<input id="r-role" placeholder="e.g. Data Analyst | Python & SQL"></label>
               <label>Email address<input id="r-email" type="email" placeholder="alex@email.com"></label>
               <label>Phone number<input id="r-phone" placeholder="+91 00000 00000"></label>
-              <label>Target role<input id="r-role" placeholder="e.g. Data Analyst"></label>
-              <label class="full">Professional summary<textarea id="r-summary" rows="3" placeholder="A short introduction about your experience and strengths..."></textarea></label>
-              <label class="full">Education<textarea id="r-education" rows="2" placeholder="Degree, institution, graduation year..."></textarea></label>
-              <label class="full">Skills<textarea id="r-skills" rows="2" placeholder="Python, SQL, Excel, communication..."></textarea></label>
-              <label class="full">Projects / Experience<textarea id="r-experience" rows="4" placeholder="Project or role title — what you did and the impact..."></textarea></label>
-              <div class="form-actions full"><button class="button primary" type="submit">Preview resume <span>→</span></button><button class="button secondary" type="button" id="save-resume">Save draft</button><span id="resume-status" class="status"></span></div>
+              <label>Location<input id="r-location" placeholder="City, Country"></label>
+              <label>LinkedIn / Portfolio<input id="r-link" placeholder="linkedin.com/in/yourprofile"></label>
+              <label class="full">Professional summary<textarea id="r-summary" rows="3" placeholder="A focused 3–4 line summary tailored to your target role..."></textarea></label>
+              <label class="full">Work experience<textarea id="r-experience" rows="5" placeholder="Role | Company | Dates&#10;Achievement or responsibility — use measurable results where possible.&#10;Add each role on a new line."></textarea></label>
+              <label class="full">Education<textarea id="r-education" rows="3" placeholder="Degree | Institution | Graduation year&#10;Relevant coursework, grade or academic achievement"></textarea></label>
+              <label class="full">Skills<textarea id="r-skills" rows="2" placeholder="Python, SQL, Excel, Power BI, communication..."></textarea></label>
+              <label class="full">Projects<textarea id="r-projects" rows="4" placeholder="Project name — tools used, what you built, and the outcome."></textarea></label>
+              <label class="full">Certifications & achievements<textarea id="r-certifications" rows="3" placeholder="Certification or achievement | Issuer | Year"></textarea></label>
+              <label>Resume template<select id="r-template"><option value="classic">Classic ATS</option><option value="modern">Modern</option><option value="compact">Compact</option></select></label>
+              <label>Page size<select id="r-pagesize"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+              <div class="form-actions full"><button class="button primary" type="submit">Generate resume preview <span>→</span></button><button class="button secondary" type="button" id="save-resume">Save draft</button><button class="button secondary" type="button" id="download-resume">Print / Save PDF</button><span id="resume-status" class="status"></span></div>
             </form>
+            <div class="preview-toolbar"><span>LIVE DOCUMENT PREVIEW</span><span>Review details before exporting</span></div>
             <div id="resume-preview" class="resume-preview hidden"></div>
           </section>
           <section class="tool-panel" id="panel-ats">

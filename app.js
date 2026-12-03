@@ -9,38 +9,55 @@ function activateTab(name) {
 tabs.forEach(t => t.addEventListener("click", () => activateTab(t.dataset.tab)));
 document.querySelectorAll("[data-tab-link]").forEach(a => a.addEventListener("click", () => activateTab(a.dataset.tabLink)));
 
-const resumeIds = ["name","email","phone","role","summary","education","skills","experience"];
+const resumeIds = ["name","role","email","phone","location","link","summary","experience","education","skills","projects","certifications","template","pagesize"];
 function readResume() {
-  return Object.fromEntries(resumeIds.map(k => [k, $(`r-${k}`).value.trim()]));
+  return Object.fromEntries(resumeIds.map(k => {
+    const el = $(`r-${k}`);
+    return [k, el ? el.value.trim() : ""];
+  }));
 }
 function setResume(data) {
-  resumeIds.forEach(k => { if (data[k] !== undefined) $(`r-${k}`).value = data[k]; });
+  resumeIds.forEach(k => { const el = $(`r-${k}`); if (el && data[k] !== undefined) el.value = data[k]; });
 }
 function escapeHtml(value) {
   return String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function renderSection(title, value) {
+  if (!value) return "";
+  return `<section class="cv-section"><h4>${title}</h4><div>${escapeHtml(value)}</div></section>`;
+}
 function renderResume(data) {
-  const sections = [
-    ["Professional Summary", data.summary],
-    ["Education", data.education],
-    ["Skills", data.skills],
-    ["Projects & Experience", data.experience]
-  ].filter(x => x[1]);
-  $("resume-preview").innerHTML = `<div class="print-row"><button class="button primary" onclick="window.print()">Print / Save as PDF ↗</button></div>
-    <h2>${escapeHtml(data.name)}</h2><div class="preview-contact">${[data.email,data.phone,data.role].filter(Boolean).map(escapeHtml).join(" · ")}</div>
-    ${sections.map(([title,body]) => `<h4>${title}</h4><p>${escapeHtml(body)}</p>`).join("")}`;
+  const contact = [data.email,data.phone,data.location,data.link].filter(Boolean).map(escapeHtml).join(" · ");
+  const template = data.template || "classic";
+  $("resume-preview").innerHTML = `<article class="cv-paper cv-${template}">
+    <header class="cv-header"><h2>${escapeHtml(data.name)}</h2><div class="cv-role">${escapeHtml(data.role)}</div><div class="cv-contact">${contact}</div></header>
+    ${renderSection("Professional Summary",data.summary)}
+    ${renderSection("Work Experience",data.experience)}
+    ${renderSection("Education",data.education)}
+    ${renderSection("Skills",data.skills)}
+    ${renderSection("Projects",data.projects)}
+    ${renderSection("Certifications & Achievements",data.certifications)}
+    <div class="cv-foot">Prepared with CareerPilot AI</div>
+  </article>`;
   $("resume-preview").classList.remove("hidden");
+  $("resume-preview").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("resume-form").addEventListener("submit", e => {
   e.preventDefault();
   const data = readResume();
   renderResume(data);
   localStorage.setItem("careerpilot-resume", JSON.stringify(data));
-  $("resume-status").textContent = "Preview ready. You can print or save it as PDF.";
+  $("resume-status").textContent = "Resume preview generated and draft saved on this device.";
 });
 $("save-resume").addEventListener("click", () => {
   localStorage.setItem("careerpilot-resume", JSON.stringify(readResume()));
   $("resume-status").textContent = "Draft saved in this browser.";
+});
+$("download-resume").addEventListener("click", () => {
+  const data = readResume();
+  if (!data.name) { $("resume-status").textContent = "Enter your name and generate a preview first."; return; }
+  renderResume(data);
+  window.print();
 });
 try {
   const saved = JSON.parse(localStorage.getItem("careerpilot-resume") || "null");
