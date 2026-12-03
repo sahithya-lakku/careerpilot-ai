@@ -1,0 +1,11 @@
+.git
+.gitignore
+.assetsignore
+.dev.vars
+.env
+node_modules
+src
+wrangler.jsonc
+schema.sql
+README.md
+vercel.json

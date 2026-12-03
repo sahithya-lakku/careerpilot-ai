@@ -109,3 +109,135 @@ $("interview-answer").addEventListener("input", () => {
 $("next-question").addEventListener("click", () => { qIndex = (qIndex+1) % questions.length; showQuestion(); });
 $("prev-question").addEventListener("click", () => { qIndex = (qIndex-1+questions.length) % questions.length; showQuestion(); });
 showQuestion();
+
+
+// Razorpay checkout: all amounts and plan definitions are enforced by the Worker.
+const paymentPlans = {
+  pro_30: { name: "CareerPilot Pro — 30-day pass", amount: 19900 },
+  pro_lifetime: { name: "CareerPilot Pro — Lifetime", amount: 49900 }
+};
+let selectedPaymentPlan = null;
+const checkoutModal = $("checkout-modal");
+const checkoutError = $("checkout-error");
+function showCheckoutError(message) {
+  checkoutError.textContent = message;
+  checkoutError.classList.remove("hidden");
+}
+function closeCheckout() {
+  checkoutModal.classList.add("hidden");
+  checkoutError.classList.add("hidden");
+}
+document.querySelectorAll(".buy-plan").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedPaymentPlan = button.dataset.plan;
+    $("checkout-title").textContent = paymentPlans[selectedPaymentPlan].name;
+    $("checkout-description").textContent = `Enter your email to receive your payment receipt and ${selectedPaymentPlan === "pro_30" ? "30 days of" : "lifetime"} Pro access.`;
+    checkoutModal.classList.remove("hidden");
+    $("checkout-email").focus();
+  });
+});
+$("checkout-close").addEventListener("click", closeCheckout);
+checkoutModal.addEventListener("click", e => { if (e.target === checkoutModal) closeCheckout(); });
+$("checkout-pay").addEventListener("click", async () => {
+  const email = $("checkout-email").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showCheckoutError("Enter a valid email address.");
+    return;
+  }
+  if (!selectedPaymentPlan || !paymentPlans[selectedPaymentPlan]) return;
+  if (typeof Razorpay === "undefined") {
+    showCheckoutError("Secure checkout could not load. Please refresh and try again.");
+    return;
+  }
+  const payButton = $("checkout-pay");
+  payButton.disabled = true;
+  payButton.textContent = "Preparing secure checkout…";
+  checkoutError.classList.add("hidden");
+  try {
+    const orderResponse = await fetch("/api/payments/create-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan: selectedPaymentPlan, email })
+    });
+    const orderData = await orderResponse.json();
+    if (!orderResponse.ok) throw new Error(orderData.error || "Unable to create payment order.");
+    const checkout = new Razorpay({
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency: orderData.currency,
+      name: "CareerPilot AI",
+      description: paymentPlans[selectedPaymentPlan].name,
+      order_id: orderData.orderId,
+      prefill: { email },
+      notes: { product: "CareerPilot AI" },
+      theme: { color: "#8067ee" },
+      handler: async function (response) {
+        try {
+          const verifyResponse = await fetch("/api/payments/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              plan: selectedPaymentPlan,
+              email,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            })
+          });
+          const verified = await verifyResponse.json();
+          if (!verifyResponse.ok || !verified.accessToken) throw new Error(verified.error || "Payment verification failed.");
+          localStorage.setItem("careerpilot_pro_token", verified.accessToken);
+          localStorage.setItem("careerpilot_pro_email", email);
+          closeCheckout();
+          showPaymentToast(`Payment verified. ${verified.plan === "pro_lifetime" ? "Lifetime" : "30-day"} Pro access is active in this browser.`);
+          updateProStatus();
+        } catch (error) {
+          showCheckoutError(error.message || "We could not verify the payment. Contact support with your Razorpay payment ID.");
+          checkoutModal.classList.remove("hidden");
+        } finally {
+          payButton.disabled = false;
+          payButton.innerHTML = 'Continue to Razorpay <span>→</span>';
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          payButton.disabled = false;
+          payButton.innerHTML = 'Continue to Razorpay <span>→</span>';
+        }
+      }
+    });
+    checkout.on("payment.failed", event => {
+      showCheckoutError(event.error?.description || "Payment was not completed. You have not been charged successfully.");
+      payButton.disabled = false;
+      payButton.innerHTML = 'Continue to Razorpay <span>→</span>';
+    });
+    checkout.open();
+  } catch (error) {
+    showCheckoutError(error.message || "Something went wrong. Please try again.");
+    payButton.disabled = false;
+    payButton.innerHTML = 'Continue to Razorpay <span>→</span>';
+  }
+});
+function showPaymentToast(message) {
+  const toast = $("checkout-toast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+}
+async function updateProStatus() {
+  const token = localStorage.getItem("careerpilot_pro_token");
+  if (!token) return;
+  try {
+    const response = await fetch("/api/payments/access", { headers: { Authorization: `Bearer ${token}` } });
+    const data = await response.json();
+    if (!response.ok || !data.active) {
+      localStorage.removeItem("careerpilot_pro_token");
+      localStorage.removeItem("careerpilot_pro_email");
+      return;
+    }
+    document.querySelectorAll(".free-pill").forEach(el => {
+      if (el.closest(".plan-card")) return;
+    });
+    showPaymentToast(data.plan === "pro_lifetime" ? "CareerPilot Pro lifetime access is active." : "CareerPilot Pro access is active.");
+  } catch (_) { /* Keep the page usable if access status cannot be checked. */ }
+}
+updateProStatus();

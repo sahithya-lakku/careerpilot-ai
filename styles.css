@@ -28,3 +28,32 @@
   .cv-paper{box-shadow:none!important;max-width:none!important;width:100%!important;min-height:0!important;padding:0!important}
   .cv-modern .cv-header{margin:0 0 20px!important}
 }
+
+/* India-only Razorpay pricing and checkout */
+.pricing-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.plan-card{position:relative;background:#1d1f38;border:1px solid #ffffff18;border-radius:17px;padding:23px;display:flex;flex-direction:column;min-width:0}
+.plan-card h3{font:700 21px Manrope;margin:13px 0}
+.plan-card .price{font:800 32px Manrope}
+.plan-card p,.plan-card li{font-size:11px;color:#a7abc2;line-height:1.8}
+.plan-card ul{list-style:none;padding:0;margin:16px 0 22px;flex:1}
+.plan-card .button{width:100%;text-align:center;justify-content:center}
+.featured-plan{border-color:#8d78f5;box-shadow:0 0 0 1px #8d78f533,0 18px 50px #0003}
+.plan-ribbon{position:absolute;right:16px;top:16px;color:#d8d0ff;background:#51448e;padding:5px 8px;border-radius:20px;font-size:8px;letter-spacing:1px}
+.payment-note{grid-column:1/-1;color:#898da9;font-size:10px;line-height:1.7;margin:12px 0 0}
+.checkout-modal{position:fixed;inset:0;z-index:1000;background:#050611c9;display:grid;place-items:center;padding:18px}
+.checkout-dialog{position:relative;width:min(100%,430px);background:#1b1d35;border:1px solid #ffffff22;border-radius:18px;padding:28px;box-shadow:0 25px 90px #0009}
+.checkout-dialog h3{font:700 24px Manrope;margin:10px 0}
+.checkout-dialog p,.checkout-dialog small{color:#a7abc2;font-size:11px;line-height:1.7}
+.checkout-dialog label{display:block;color:#dfe0f0;font-size:11px;margin:20px 0}
+.checkout-dialog input{display:block;width:100%;margin-top:8px;background:#101226;border:1px solid #343650;border-radius:8px;padding:12px;color:#fff;font:13px "DM Sans"}
+.checkout-dialog .button{width:100%;justify-content:center}
+.modal-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#c5c6d7;font-size:25px;cursor:pointer}
+.checkout-message{margin:12px 0;padding:10px;border-radius:8px;background:#572b39;color:#ffd9e1;font-size:11px}
+.checkout-toast{position:fixed;z-index:1001;right:18px;bottom:18px;max-width:360px;padding:14px 18px;border-radius:12px;background:#242747;border:1px solid #7669d9;color:#f5f3ff;font-size:12px;box-shadow:0 10px 40px #0007}
+@media(max-width:850px){.pricing-options{grid-template-columns:1fr 1fr}.plan-card:last-child{grid-column:1/-1}}
+@media(max-width:600px){.pricing-options{grid-template-columns:1fr}.plan-card:last-child{grid-column:auto}.plan-card{padding:20px}}
+
+.site-footer-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.site-footer-links a{color:#aeb1ca;text-decoration:none;font-size:10px}
+.site-footer-links a:hover{color:#c4b7ff}
+@media(max-width:700px){.site-footer-links{justify-content:flex-start}}
